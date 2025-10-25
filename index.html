@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CUERPO ESCOMBRO — Chat en Vivo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geo:ital@0;1&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------------------- PANTALLA DE CARGA ---------------------- */
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.4; letter-spacing: 2px; }
+      50% { opacity: 1; letter-spacing: 4px; }
+    }
+    @keyframes scanLine {
+      0% { left: -100%; } 50% { left: 100%; } 100% { left: 100%; }
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      animation: fadeOut 1.5s ease-out 2.8s forwards;
+      overflow: hidden;
+    }
+
+    #loader p {
+      color: #ff3300;
+      font-family: "Share Tech Mono", monospace;
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      text-shadow: 0 0 6px #a00;
+      animation: pulseText 1.5s infinite ease-in-out;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 220px;
+      height: 4px;
+      background: #222;
+      border-radius: 3px;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(255, 0, 0, 0.2);
+    }
+
+    .progress-bar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #f00, transparent);
+      animation: scanLine 2.2s infinite linear;
+    }
+
+    /* ---------------------- BASE ---------------------- */
+    body {
+      margin: 0;
+      padding: 0;
+      color: #ddd;
+      font-family: "Share Tech Mono", monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      background: url('3e1f3984aa6115fd2cf40f0799aa4e12.jpg') no-repeat center center fixed;
+      background-size: cover;
+      background-attachment: fixed;
+      background-blend-mode: normal;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 4em 1em 2em;
+    }
+
+    /* ---------------------- NUEVO HEADER TRANS-HUMANISTA ---------------------- */
+
+    .floating-header {
+      position: fixed;
+      top: 20px;
+      right: 40px;
+      z-index: 2000;
+      animation: fadeInHeader 1.5s ease-out forwards;
+      animation-delay: 3s;
+    }
+
+    .floating-header .header-frame {
+      position: relative;
+      display: inline-block;
+      padding: 0.8rem 1.6rem;
+      border: 2px solid rgba(255, 0, 0, 0.4);
+      border-radius: 6px;
+      background: radial-gradient(circle at center, rgba(20,0,0,0.5) 0%, rgba(5,0,0,0.8) 100%);
+      box-shadow: 0 0 15px rgba(255,0,0,0.25), inset 0 0 15px rgba(255,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .floating-header .header-frame::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255,0,0,0.05) 0px,
+        rgba(255,0,0,0.05) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      animation: glitchLines 4s linear infinite;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .artist-name {
+      position: relative;
+      font-family: "Geo", monospace;
+      font-size: 2rem;
+      color: #ff1a1a;
+      letter-spacing: 3px;
+      text-shadow:
+        0 0 8px #ff0000,
+        0 0 15px rgba(255,50,50,0.6);
+      margin: 0;
+      filter: drop-shadow(0 0 3px #600);
+      animation: flicker 2.5s infinite;
+    }
+
+    .artist-name::before,
+    .artist-name::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .artist-name::before {
+      text-shadow: -2px 0 #00fff9;
+      animation: glitchTop 1.8s infinite linear alternate-reverse;
+    }
+
+    .artist-name::after {
+      text-shadow: 2px 0 #ff005a;
+      animation: glitchBottom 2.2s infinite linear alternate-reverse;
+    }
+
+    @media (max-width: 700px) {
+      .floating-header {
+        top: 10px;
+        right: 10px;
+        transform: scale(0.8);
+      }
+      .artist-name { font-size: 1.6rem; }
+    }
+
+    /* Animaciones glitch */
+    @keyframes glitchLines {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(2px); }
+    }
+    @keyframes glitchTop {
+      0% { clip-path: inset(0 0 90% 0); transform: translate(0, 0); }
+      20% { clip-path: inset(10% 0 60% 0); transform: translate(-2px, -1px); }
+      40% { clip-path: inset(30% 0 40% 0); transform: translate(2px, 1px); }
+      60% { clip-path: inset(50% 0 20% 0); transform: translate(-1px, 1px); }
+      80%,100% { clip-path: inset(0 0 90% 0); transform: translate(0, 0); }
+    }
+    @keyframes glitchBottom {
+      0% { clip-path: inset(90% 0 0 0); transform: translate(0, 0); }
+      20% { clip-path: inset(60% 0 10% 0); transform: translate(2px, 1px); }
+      40% { clip-path: inset(40% 0 30% 0); transform: translate(-2px, -1px); }
+      60% { clip-path: inset(20% 0 50% 0); transform: translate(1px, 1px); }
+      80%,100% { clip-path: inset(90% 0 0 0); transform: translate(0, 0); }
+    }
+    @keyframes flicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.3; }
+    }
+
+    /* ---------------------- RESTO DE TU ESTILO ORIGINAL ---------------------- */
+    @keyframes fadeInHeader {
+      0% { opacity: 0; transform: translateY(-10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 2em;
+      align-items: start;
+      justify-content: center;
+      margin-top: 3em;
+      margin-bottom: 3em;
+    }
+
+    .player-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 25px rgba(255, 0, 0, 0.2);
+      margin-bottom: 1.5em;
+    }
+
+    .player-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .chat-panel {
+      background: rgba(15, 15, 15, 0.9);
+      border: 1px solid rgba(255, 0, 0, 0.3);
+      border-radius: 12px;
+      padding: 1.5em;
+      box-shadow: inset 0 0 15px rgba(255, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
+      background-image: url('6aee0aec-7014-45fb-9990-e63cfb103312.png');
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 90% auto;
+      background-blend-mode: overlay;
+      opacity: 0.95;
+    }
+
+    .chat-title {
+      color: #ff0000;
+      font-family: 'Cinzel Decorative', serif;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px #f00;
+      letter-spacing: 2px;
+      margin-bottom: 0.6em;
+      position: relative;
+      z-index: 2;
+    }
+
+    .chat-window {
+      font-family: 'Share Tech Mono', monospace;
+      background: rgba(5, 5, 5, 0.92);
+      border: 1px solid rgba(255,0,0,0.3);
+      padding: 1em;
+      border-radius: 8px;
+      color: #eee;
+      text-align: left;
+      min-height: 360px;
+      max-height: 400px;
+      overflow-y: auto;
+      box-shadow: 0 0 10px rgba(255,0,0,0.2);
+      position: relative;
+      z-index: 2;
+    }
+
+    .msg {
+      margin: 6px 0;
+      opacity: 0;
+      animation: fadeInChat .6s forwards;
+      font-size: 1.05rem;
+      line-height: 1.3;
+    }
+
+    .username {
+      font-weight: bold;
+      color: #f33;
+      margin-right: 4px;
+    }
+
+    .typing {
+      color: #00ff80;
+      font-style: italic;
+      margin-top: 1em;
+      animation: blink 1s infinite alternate;
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 8px;
+      background: #111;
+      border: 1px solid #333;
+      color: #ddd;
+      border-radius: 6px;
+    }
+
+    .chat-input button {
+      background: #f33;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .chat-input button:hover { background: #f55; }
+
+    @keyframes fadeInChat {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes blink { from { opacity: .3; } to { opacity: 1; } }
+
+    .video-info {
+      position: relative;
+      display: inline-block;
+      padding: 2em;
+      background: rgba(15, 15, 15, 0.85);
+      border-radius: 12px;
+      box-shadow: inset 0 0 15px rgba(255, 0, 0, 0.2);
+      overflow: hidden;
+      margin-top: 3rem;
+      background-image: url('6aee0aec-7014-45fb-9990-e63cfb103312.png');
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 80% auto;
+      background-blend-mode: overlay;
+      opacity: 0.95;
+    }
+
+    .video-info .info-content { position: relative; z-index: 2; }
+    .info-content h2 { color: #c00; font-family: "Cinzel", serif; margin-bottom: 0.5em; }
+
+    .character-socials {
+      position: relative;
+      width: 100%;
+      max-width: 950px;
+      margin: 3rem auto 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .char-img { width: 100%; height: auto; display: block; border-radius: 8px; }
+
+    .social-icons {
+      position: absolute;
+      right: 14%;
+      top: 42%;
+      display: flex;
+      gap: 1.2rem;
+      font-size: 2.2rem;
+    }
+
+    .social-icons a {
+      color: #ff0000;
+      transition: 0.3s;
+      text-shadow: 0 0 8px rgba(255,0,0,0.6);
+    }
+
+    .social-icons a:hover { color: #fff; text-shadow: 0 0 12px #ff0000; }
+
+    @media(max-width:900px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .chat-window { min-height: 260px; }
+      .player-wrap { max-width: 100%; }
+      .video-info { background-size: 100% auto; }
+      .social-icons { right: 10%; top: 46%; font-size: 1.8rem; }
+    }
+
+    footer {
+      margin-top: 4rem;
+      font-size: 0.8rem;
+      opacity: 0.8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    footer .socials a {
+      color: #a00;
+      font-size: 1.4rem;
+      transition: 0.3s;
+    }
+
+    footer .socials a:hover { color: #f55; text-shadow: 0 0 6px #a00; }
+  </style>
+</head>
+
+<body>
+  <div id="loader">
+    <p> Portal Loading ...</p>
+    <div class="progress-bar"></div>
+  </div>
+
+  <main class="container">
+    <div class="header-wrap">
+      <div class="header-frame">
+        <h1 class="artist-name" data-text="CTRL-M">CTRL-M</h1>
+      </div>
+    </div>
+
+
+    <div class="main-layout">
+      <!-- 🎬 VIDEO -->
+      <div class="player-section">
+        <div class="player-wrap">
+          <iframe src="https://www.youtube.com/embed/2_t9GotYz6I?controls=1&rel=0&modestbranding=1"
+            title="CUERPO ESCOMBRO — Videoclip"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <!-- 💬 CHAT EN VIVO -->
+      <aside class="chat-panel">
+        <div class="chat-title">CHAT EN VIVO (desde el 2009)</div>
+        <div class="chat-window" id="chatFrame">
+          <div class="typing" id="typingLine">usuarios escribiendo...</div>
+        </div>
+        <div class="chat-input">
+          <input type="text" id="userMessage" placeholder="Escribí tu mensaje...">
+          <button id="sendBtn">Enviar</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 📄 INFO -->
+    <div class="video-info">
+      <div class="info-content">
+        <h2>BREA QUEMADA</h2>
+        <p><strong>Sinopsis:</strong> Un descenso atmosférico por escenas nocturnas urbanas, luces rojas y texturas industriales. 
+        El artista explora temas de identidad, rabia y el pasar del tiempo con una estética cruda y simbólica.</p>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2025 brea quemada — Todos los derechos reservados</p>
+      <div class="socials">
+        <a href="https://www.instagram.com/tu_usuario" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.youtube.com/@CtrlM4s" target="_blank"><i class="fab fa-youtube"></i></a>
+      </div>
+    </footer>
+  </main>
+
+<script>
+    const usernames = [
+      '[KoRnSoul_666]','[ElMasCapito]','[Explorador]','[tuGente800]','[TROYANO_SOY]',
+      '[hackerMarx]','[B1oHazard_3]','[MyChemicalRom]','[VirusKid]','[JohnSalchichon]',
+      '[ElPelucaSape]','[ACM1PT]','[VALVEdios]','[Gokuss100]','[LinkinParkPue]',
+      '[Rubius39]', '[LOSREDONDOSx31]','[ELPity4lv]', '[DonRamon666]', '[ViejasLoc4z]',
+      '[Boeenas3]','[elComeSeñoras]','[TralaleroT]','[MicaBezona]','[elKapeNdera]',
+      '[IntoxicadosX100pre]','[HuevoAcuño]', '[SystemOfAbajo]', '[DonOmarcio]', 
+      '[MigelBose]', '[JulioIglesias]', '[AcruEl10]', '[DukoYouKnow]', '[RePLIK]',
+      '[ALANFARED]', '[FiscalDEMESA]','[POOLxFavor]','[tuKatinga]','[PatonBauza]'
+    ];
+
+    const messages = [
+      'bro… este tema lo quemare en un cd virgen','¿alguien más oyó el zumbido?','pectacular pac',
+      'me recuerda a un episodio de los sinson','nada como comprar Bitcoin barato y escuchar este tema de fondo',
+      'esto huele a fl studio:v','cada frame parece una referencia a algo',
+      'cuando cae el beat... me reinicio','ese sample suena como un modem viejo','escuche esto y me hice cura',
+      'este tema lo escuchabamos con mi ex...','vengo del concierto de las bandas eternas y cierro la noche con este tema',
+      'tio en españa esto suena cabron','y decian que el mundo se terminaba en 2012','post-punk formoseño kape',
+      'el que hizo este video entiende la vibra','la textura roja es increible','literalmente fuego audiovisual',
+      'aguante los redondos','no me gusto hace otro', 'y esa mascara de virgo ctrl-m?','mbaepio', 'esaaaa','temaiken',
+      'sinceramente me sorprendio', 'que es esta locura', 'y un dia volvio la musica', 'banco la corona de espinas',
+      'la conciencia de la lora...', 'buena ese bajo', 'No entiendo', 'y la pala conoces?','bueno esta generacion se perdio',
+      'bien ahi papcho', 'me lo tatuo ya', 'haces paginas webs?', 'potente', 'eaaa puta', 'jejejej','bien para entrenar el tema',
+      'me gusta el sonido a estatica','clarinete master','cuchame maestro', 'apaguen esa radio che', 'mas respeto que empezo la misa'
+    ];
+
+    // Guardamos los últimos valores usados
+    let lastUser = null;
+    let lastMsg = null;
+
+    // Array que simula la “actividad” de usuarios
+    let recentUsers = [];
+
+    function getRandomExcluding(array, exclude) {
+      let item;
+      do {
+        item = array[Math.floor(Math.random() * array.length)];
+      } while (item === exclude);
+      return item;
+    }
+
+    function randomMsg() {
+      const chat = document.getElementById('chatFrame');
+      const typing = document.getElementById('typingLine');
+      typing.style.display = 'block';
+
+      setTimeout(() => {
+        typing.style.display = 'none';
+
+        // Elegir usuario que no haya comentado hace poco
+        let user;
+        do {
+          user = getRandomExcluding(usernames, lastUser);
+        } while (recentUsers.includes(user) && Math.random() < 0.5);
+
+        // Guardamos memoria de usuarios recientes
+        recentUsers.push(user);
+        if (recentUsers.length > 6) recentUsers.shift(); // solo guardamos los últimos 6
+        
+        // Mensaje distinto al anterior
+        const msg = getRandomExcluding(messages, lastMsg);
+
+        // Creamos el div
+        const div = document.createElement('div');
+        div.classList.add('msg');
+        div.innerHTML = `<span class="username">${user}</span>${msg}`;
+        chat.insertBefore(div, typing);
+
+        chat.scrollTop = chat.scrollHeight;
+
+        lastUser = user;
+        lastMsg = msg;
+
+        // Nuevo intervalo aleatorio (entre 1.5 y 4.5 seg)
+        const nextTime = 1500 + Math.random() * 3000;
+        setTimeout(randomMsg, nextTime);
+
+      }, 800 + Math.random() * 1000); // simula el tiempo “escribiendo”
+    }
+
+    // Iniciar la simulación
+    randomMsg();
+
+    document.getElementById('sendBtn').onclick = () => {
+      const input = document.getElementById('userMessage');
+      if (input.value.trim() !== "") {
+        const chat = document.getElementById('chatFrame');
+        const div = document.createElement('div');
+        div.classList.add('msg');
+        div.innerHTML = `<span class="username">[vos]</span>${input.value}`;
+        chat.appendChild(div);
+        input.value = "";
+        chat.scrollTop = chat.scrollHeight;
+      }
+    };
+</script>
+
+
+</body>
+</html>
